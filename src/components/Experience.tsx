@@ -10,6 +10,8 @@ type Experience = {
   description: string;
   achievements: string[];
   scopeOfDuties?: string[];
+  badge?: string;
+  url?: string;
 };
 
 const itScopeOfDuties = [
@@ -96,6 +98,22 @@ const itExperience: Experience[] = [
       'Collaborate directly with clients to define requirements and ensure project success.',
       'Responsible for the full software development lifecycle, from architecture to deployment.',
     ],
+    badge: 'Owner',
+  },
+  {
+    id: 5,
+    role: 'Founder & Full-Stack Developer',
+    company: 'ZenNautic',
+    period: '2026 - Present',
+    description: 'Founded and build ZenNautic, a SaaS for marine service companies: vessels, work orders, service reports and in-app digital signatures. The idea comes straight from my years as a Field Service Engineer on ships.',
+    achievements: [
+      'Took the product from idea to a live production launch at zennautic.com in June 2026.',
+      'Designed a multi-tenant architecture on Supabase (PostgreSQL, Row Level Security, Edge Functions, pg_cron).',
+      'Built the full-stack app with Astro, React and TypeScript, deployed on Cloudflare Workers.',
+      'Own the whole business side too: product roadmap, branding, legal documents and go-to-market.',
+    ],
+    badge: 'Founder',
+    url: 'https://zennautic.com/',
   },
 ];
 
@@ -167,7 +185,7 @@ const ExperienceCard: React.FC<{ experience: Experience; index: number; isLast: 
   );
 };
 
-const FeaturedExperienceCard: React.FC<{ experience: Experience }> = ({ experience }) => {
+const FeaturedExperienceCard: React.FC<{ experience: Experience; isLast?: boolean }> = ({ experience, isLast = false }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(cardRef, { threshold: 0.1 });
 
@@ -178,7 +196,7 @@ const FeaturedExperienceCard: React.FC<{ experience: Experience }> = ({ experien
         isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
       }`}
     >
-      <div className="absolute left-4 top-8 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700"></div>
+      {!isLast && <div className="absolute left-4 top-8 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700"></div>}
       <div className="absolute left-4 top-8 -ml-1.5 h-3 w-3 rounded-full bg-secondary-500 border-2 border-white dark:border-gray-900 z-10"></div>
       
       <div className="ml-12 relative">
@@ -188,11 +206,17 @@ const FeaturedExperienceCard: React.FC<{ experience: Experience }> = ({ experien
               <Sparkles className="text-secondary-500" size={24} />
               <div>
                 <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200">{experience.role}</h3>
-                <h4 className="text-lg font-medium text-primary-600 dark:text-primary-400">{experience.company}</h4>
+                <h4 className="text-lg font-medium text-primary-600 dark:text-primary-400">
+                  {experience.url ? (
+                    <a href={experience.url} target="_blank" rel="noreferrer" className="hover:underline">{experience.company}</a>
+                  ) : experience.company}
+                </h4>
               </div>
-              <span className="ml-2 px-3 py-1 text-xs font-semibold text-secondary-800 bg-secondary-100 dark:bg-secondary-900 dark:text-secondary-200 rounded-full">
-                Founder
-              </span>
+              {experience.badge && (
+                <span className="ml-2 px-3 py-1 text-xs font-semibold text-secondary-800 bg-secondary-100 dark:bg-secondary-900 dark:text-secondary-200 rounded-full">
+                  {experience.badge}
+                </span>
+              )}
             </div>
             <div className="flex items-center mt-2 sm:mt-0 px-3 py-1 bg-gray-100 dark:bg-gray-800 rounded-full">
               <span className="text-sm text-gray-600 dark:text-gray-400">{experience.period}</span>
@@ -237,7 +261,7 @@ const Experience: React.FC = () => {
   const isInView = useInView(sectionRef, { threshold: 0.05 });
 
   const sortedItExperience = [...itExperience].reverse();
-  const featuredExperience = sortedItExperience.find(exp => exp.id === 4);
+  const featuredExperiences = sortedItExperience.filter(exp => [4, 5].includes(exp.id));
   const intiveExperiences = sortedItExperience.filter(exp => [1, 2, 3].includes(exp.id));
 
   return (
@@ -262,7 +286,9 @@ const Experience: React.FC = () => {
             </div>
             
             <div className="max-w-4xl mx-auto space-y-12">
-              {featuredExperience && <FeaturedExperienceCard experience={featuredExperience} />}
+              {featuredExperiences.map(exp => (
+                <FeaturedExperienceCard key={exp.id} experience={exp} />
+              ))}
 
               <div className="border border-primary-200 dark:border-primary-800 rounded-2xl p-6 bg-white dark:bg-gray-900">
                 {intiveExperiences.map((exp, index) => (

@@ -1,7 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 
-type Project = {
+export type Project = {
   id: number;
   title: string;
   description: string;
@@ -9,7 +9,8 @@ type Project = {
   technologies: string[];
   image: string;
   liveUrl: string;
-  repoUrl: string;
+  repoUrl?: string;
+  liveLabel?: string;
 };
 
 type ProjectModalProps = {
@@ -52,21 +53,23 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
           </div>
 
           <div className="flex justify-end space-x-4 mt-8">
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            >
-              GitHub
-            </a>
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              >
+                GitHub
+              </a>
+            )}
             <a
               href={project.liveUrl}
               target="_blank"
               rel="noreferrer"
               className="px-6 py-2 bg-gradient-to-r from-primary-600 to-secondary-600 text-white font-semibold rounded-lg hover:opacity-90 transition-opacity"
             >
-              Live Demo
+              {project.liveLabel ?? 'Live Demo'}
             </a>
           </div>
         </div>
